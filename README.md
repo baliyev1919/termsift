@@ -1,4 +1,6 @@
-# Ağıllı Reqressiya Modeli
+# TermSift
+
+**Ağıllı reqressiya modeli**
 
 Brauzerdə işləyən reqressiya analizi aləti. Quraşdırma və server tələb etmir: `index3.html` faylını yükləyib brauzerdə açın.
 
