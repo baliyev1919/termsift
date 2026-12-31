@@ -2,6 +2,8 @@
 
 **Smart regression model builder**
 
+**[Open TermSift in your browser](https://baliyev1919.github.io/termsift/)**
+
 A regression analysis tool that runs in your browser. No installation or server needed: download `index3.html` and open it in a browser.
 
 ## Features
