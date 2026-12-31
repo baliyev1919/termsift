@@ -1,24 +1,26 @@
 # TermSift
 
-**Ağıllı reqressiya modeli**
+**Smart regression model builder**
 
-Brauzerdə işləyən reqressiya analizi aləti. Quraşdırma və server tələb etmir: `index3.html` faylını yükləyib brauzerdə açın.
+A regression analysis tool that runs in your browser. No installation or server needed: download `index3.html` and open it in a browser.
 
-## İmkanlar
+## Features
 
-- Modelin sərbəst yazılması, məsələn: `1 + x1 + x2 + x1*x2 + x1^2` (`sin`, `cos`, `log`, `exp` dəstəklənir)
-- Əmsalların ən kiçik kvadratlar üsulu ilə hesablanması
-- Hədlərin avtomatik seçimi: AICc, çarpaz yoxlama və ya düzəldilmiş R²
-- Statistika: R², standart xətalar, t-test, F-test, p-qiymətlər, 95% intervallar
-- Qrafiklər: həqiqi və proqnoz Y, qalıqlar
-- Kənar təcrübələrin aşkarlanması (Kuk məsafəsi)
-- Yeni nöqtə üçün proqnoz və 95% intervalı
-- Excel-dən yapışdırma, CSV ixracı, çap / PDF
+- Write any candidate model, for example `1 + x1 + x2 + x1*x2 + x1^2` (`sin`, `cos`, `log` and `exp` are supported)
+- Least squares coefficient estimates
+- Automatic term selection: AICc, leave-one-out cross-validation or adjusted R²
+- Statistics: R², standard errors, t-tests, F-test, p-values and 95% intervals
+- Charts: actual vs. predicted Y, and residuals
+- Outlier and influential point detection (Cook's distance)
+- Predictions for new points with a 95% interval
+- Paste from Excel, CSV export, print / PDF
 
-## İstifadə
+## How to use
 
-1. Modelin strukturunu, təcrübə və dəyişən sayını yazın.
-2. **Cədvəli Yarat** düyməsini basın və məlumatları daxil edin (sütunlar: Y, x1, x2, ...).
-3. **Ən Yaxşı Modeli Tap** düyməsini basın.
+1. Enter the model structure, the number of observations and the number of x variables.
+2. Click **Create Table** and enter your data (columns: Y, x1, x2, ...).
+3. Click **Find the Best Model**.
 
-Daxil edilən məlumatlar yalnız brauzerin yaddaşında saxlanılır və heç yerə göndərilmir.
+The data you enter is stored only in your browser and is not sent anywhere.
+
+The CSV export uses semicolons as separators and commas as decimal signs.
