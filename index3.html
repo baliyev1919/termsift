@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ağıllı Reqressiya Modeli Qurucu</title>
+    <!-- Müasir font əlavəsi -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Ümumi tənzimləmələr */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #2c3e50;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 930px;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        h2 { 
+            text-align: center; 
+            color: #1a252f; 
+            font-weight: 600;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* İnput qrupları */
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label { 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            color: #34495e;
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group select { 
+            padding: 12px; 
+            font-size: 15px; 
+            border: 2px solid #e0e6ed; 
+            border-radius: 8px; 
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .input-group input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.2);
+        }
+
+        .row-flex { 
+            display: flex; 
+            gap: 20px; 
+        }
+
+        .row-flex > div { 
+            flex: 1; 
+        }
+
+        /* Düymələr */
+        button {
+            padding: 14px 20px; 
+            background: linear-gradient(135deg, #3498db, #2980b9); 
+            color: white; 
+            border: none;
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: 600;
+            cursor: pointer; 
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%; 
+            font-family: 'Poppins', sans-serif;
+            margin-top: 10px;
+        }
+
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.calc-btn { 
+            background: linear-gradient(135deg, #e67e22, #d35400); 
+            margin-top: 25px; 
+            display: none; 
+        }
+
+        button.calc-btn:hover {
+            box-shadow: 0 6px 15px rgba(230, 126, 34, 0.3);
+        }
+
+        /* Cədvəl dizaynı */
+        #dataTable { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 30px; 
+            display: none; 
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        th, td { 
+            padding: 12px 15px; 
+            text-align: center; 
+        }
+
+        th { 
+            background-color: #2c3e50; 
+            color: #ffffff; 
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        tr {
+            background-color: #ffffff;
+            border-bottom: 1px solid #ecf0f1;
+            transition: background 0.3s;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        td input { 
+            width: 100%; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        td input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        td input.bad {
+            border-color: #e74c3c;
+            background: #fdecea;
+        }
+
+        /* Mesajlar */
+        .hint { font-size: 13px; color: #5d6d7e; margin: 6px 0 0; }
+        #pasteHint { display: none; margin-top: 20px; }
+
+        .msg {
+            display: none;
+            margin-top: 20px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: #eaf4fc;
+            border-left: 5px solid #3498db;
+            font-size: 14px;
+        }
+
+        .msg.error { background: #fdecea; border-left-color: #e74c3c; }
+
+        /* Nəticə cədvəli və göstəricilər */
+        #coefs { overflow-x: auto; }
+        .res-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .res-table th { font-size: 12px; letter-spacing: 0; text-transform: none; }
+        .res-table th, .res-table td { padding: 8px 10px; white-space: nowrap; }
+        .res-table td.sig { color: #1e8449; font-weight: 600; }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 15px; }
+        .stats div { background: #ffffff; border-radius: 8px; padding: 10px 14px; line-height: 1.5; }
+        .stats span { display: block; font-size: 12px; color: #5d6d7e; }
+
+        .res-table td.wrap { white-space: normal; }
+        .table-wrap { overflow-x: auto; }
+        .input-group input, .input-group select { min-width: 0; width: 100%; box-sizing: border-box; }
+        .row-flex > div { min-width: 0; }
+        #dataTable input { min-width: 80px; }
+        .result-box h4 { margin: 25px 0 10px; }
+
+        button.plain { background: #ffffff; color: #34495e; border: 2px solid #cfd8e3; }
+        button.plain:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); }
+        #clearBtn { display: none; }
+
+        /* Qrafiklər */
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .chart { background: #ffffff; border-radius: 8px; padding: 12px; min-width: 0; }
+        .chart h5 { margin: 0; font-size: 14px; font-weight: 600; }
+        .chart p { margin: 0 0 6px; font-size: 12px; color: #666666; line-height: 1.4; }
+        .plot { position: relative; }
+        .plot svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+        .plot svg:focus-visible { outline: 2px solid #257de0; }
+        .plot text { font-size: 11px; fill: #666666; }
+        .plot text.lbl { fill: #191919; font-weight: 600; }
+        .plot .grid { stroke: #e7e7e7; stroke-width: 1; }
+        .plot .ref { stroke: #666666; stroke-width: 1.5; stroke-dasharray: 6 4; }
+        .plot .pt { fill: #257de0; stroke: #ffffff; stroke-width: 1.5; }
+        .plot .pt.bad { fill: #dc3c3d; }
+        .plot .ring { fill: none; stroke: #191919; stroke-width: 1.5; pointer-events: none; }
+        .tip { display: none; position: absolute; z-index: 2; pointer-events: none; max-width: 210px; padding: 8px 10px;
+               background: #ffffff; border: 1px solid #cfd8e3; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+               font-size: 12px; line-height: 1.5; color: #191919; white-space: pre-line; }
+        .legend { display: none; gap: 18px; margin: 0 0 8px; font-size: 12px; color: #666666; }
+        .legend svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
+        details { margin-top: 15px; font-size: 14px; }
+        details summary { cursor: pointer; font-weight: 600; }
+        #allRows, #outliers { overflow-x: auto; }
+
+        @media (max-width: 600px) {
+            body { padding: 15px 8px; }
+            .container { padding: 20px 14px; }
+            .result-box { padding: 16px 12px !important; }
+        }
+
+        /* Çap / PDF hesabat */
+        @media print {
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { display: block; background: #ffffff; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: none; }
+            button, .hint.screen, #pasteHint, #saveNote, .msg, .tip, #predictBox:not(.has-result) { display: none !important; }
+            .result-box { box-shadow: none !important; animation: none !important; padding: 15px !important; }
+            h3, h4, .legend { break-after: avoid; }
+            .res-table { font-size: 11px; }
+            .res-table th, .res-table td { padding: 4px 6px; }
+            td input { padding: 4px; }
+            th, td { padding: 4px 8px; }
+            tr, .chart, .stats, .equation { break-inside: avoid; }
+            .charts { grid-template-columns: 1fr 1fr; }
+        }
+
+        #predictBox { margin-top: 25px; }
+        #predictBox h4 { margin: 0 0 10px; }
+        #predictInputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 20px; }
+        #predictResult { margin-top: 12px; font-weight: 600; white-space: pre-line; }
+
+        /* Nəticə qutusu */
+        .result-box {
+            margin-top: 30px; 
+            padding: 25px; 
+            background-color: #f0fdf4;
+            border-left: 6px solid #2ecc71; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            line-height: 1.8;
+            display: none;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.1);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .result-box h3 {
+            margin-top: 0;
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .equation { 
+            font-weight: 600; 
+            font-size: 18px; 
+            color: #c0392b; 
+            margin-top: 20px; 
+            padding: 15px; 
+            background: #ffffff; 
+            border-radius: 8px;
+            border: 1px dashed #e74c3c;
+            text-align: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        /* Animasiya */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ağıllı Reqressiya Analizi</h2>
+    
+    <div class="input-group">
+        <label for="modelStr">Modelin strukturunu yazın (məs: 1 + x1 + x2 + x1*x2 + x1^2):</label>
+        <input type="text" id="modelStr" value="1 + x1 + x2 + x1*x2 + x1^2">
+        <p class="hint screen">Funksiyalar: sin, cos, log (natural), exp. Məsələn: 1 + log(x1+1) + exp(-x2)</p>
+    </div>
+
+    <div class="input-group">
+        <label for="criterion">Model seçimi meyarı:</label>
+        <select id="criterion">
+            <option value="aicc">AICc (tövsiyə olunur)</option>
+            <option value="loocv">Çarpaz yoxlama (hər dəfə bir təcrübə kənarda)</option>
+            <option value="adjr2">Düzəldilmiş R²</option>
+            <option value="all">Seçim yoxdur, bütün hədlər qalsın</option>
+        </select>
+    </div>
+
+    <div class="row-flex">
+        <div class="input-group">
+            <label for="N">Təcrübə sayı (N):</label>
+            <input type="number" id="N" value="10" min="3">
+        </div>
+        <div class="input-group">
+            <label for="varCount">Sərbəst dəyişən sayı (x-lərin sayı):</label>
+            <input type="number" id="varCount" value="2" min="1">
+        </div>
+    </div>
+
+    <button onclick="generateTable()">Cədvəli Yarat</button>
+
+    <p id="pasteHint" class="hint">Excel-dən kopyalayıb ilk xanaya yapışdıra bilərsiniz (Ctrl+V). Sütun ardıcıllığı: Y, x1, x2, ... Tamamilə boş sətirlər nəzərə alınmır.</p>
+    <div class="table-wrap">
+    <table id="dataTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+    </div>
+    <p id="saveNote" class="hint"></p>
+
+    <button id="calcBtn" class="calc-btn" onclick="runAlgorithm()">Ən Yaxşı Modeli Tap</button>
+    <button id="clearBtn" class="plain" onclick="clearData()">Cədvəli təmizlə</button>
+
+    <div id="msg" class="msg" role="alert"></div>
+
+    <div id="resultBox" class="result-box">
+        <h3>✨ Ən Yaxşı Model (Feature Selection)</h3>
+        <div id="coefs"></div>
+        <p id="dropped" class="hint"></p>
+        <div class="equation" id="equation"></div>
+        <div id="stats" class="stats"></div>
+        <p id="notes" class="hint"></p>
+
+        <h4>Qrafiklər</h4>
+        <div id="legend" class="legend">
+            <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="#257de0"/></svg>Adi təcrübə</span>
+            <span><svg viewBox="0 0 14 14"><path d="M7 0L14 7L7 14L0 7Z" fill="#dc3c3d"/></svg>Şübhəli təcrübə</span>
+        </div>
+        <div class="charts">
+            <div class="chart">
+                <h5>Həqiqi və proqnoz Y</h5>
+                <p>Nöqtələr qırıq xəttə (Y = proqnoz) nə qədər yaxındırsa, model o qədər dəqiqdir.</p>
+                <div id="chartFit" class="plot"></div>
+            </div>
+            <div class="chart">
+                <h5>Qalıqlar</h5>
+                <p>Nöqtələr 0 xəttinin ətrafında nizamsız səpələnməlidir. Əyri və ya qıf forması model problemidir.</p>
+                <div id="chartRes" class="plot"></div>
+            </div>
+        </div>
+
+        <h4>Kənar təcrübələr</h4>
+        <div id="outliers"></div>
+        <p id="outlierNote" class="hint"></p>
+        <details id="details">
+            <summary>Bütün təcrübələr üzrə cədvəl</summary>
+            <div id="allRows"></div>
+        </details>
+        <div id="predictBox">
+            <h4>Yeni nöqtə üçün proqnoz</h4>
+            <div id="predictInputs"></div>
+            <button onclick="predict()">Proqnozu Hesabla</button>
+            <div id="predictResult"></div>
+        </div>
+        <div class="row-flex">
+            <div><button class="plain" onclick="exportCsv()">Excel üçün CSV yüklə</button></div>
+            <div><button class="plain" onclick="window.print()">Çap et / PDF saxla</button></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MAX_ROWS = 1000, MAX_VARS = 50;
+    let nExp = 0;
+    let vCount = 0;
+    let lastFit = null;
+
+    const $ = id => document.getElementById(id);
+
+    // ---------- Mesajlar və ədədlər ----------
+    function showMsg(text, isError) {
+        const m = $('msg');
+        m.textContent = text;
+        m.className = 'msg' + (isError ? ' error' : '');
+        m.style.display = text ? 'block' : 'none';
+    }
+
+    // Həm "1.5", həm də "1,5" qəbul olunur; yanlış və ya boş dəyər NaN qaytarır
+    function parseNum(s) {
+        s = String(s).replace(/\s/g, '').replace(/\u2212/g, '-');
+        if (!s.includes('.')) s = s.replace(',', '.');
+        return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? parseFloat(s) : NaN;
+    }
+
+    function fmt(v) {
+        if (v === Infinity) return '∞';
+        if (!Number.isFinite(v)) return '—';
+        return String(Number(v.toPrecision(6)));
+    }
+    const fmtP = p => !Number.isFinite(p) ? '—' : p < 0.0001 ? '< 0.0001' : p.toFixed(4);
+
+    // ---------- Cədvəl ----------
+    function generateTable() {
+        const n = Number($('N').value), v = Number($('varCount').value);
+        if (!Number.isInteger(n) || n < 3 || n > MAX_ROWS) {
+            showMsg(`Təcrübə sayı 3 ilə ${MAX_ROWS} arasında tam ədəd olmalıdır.`, true); return;
+        }
+        if (!Number.isInteger(v) || v < 1 || v > MAX_VARS) {
+            showMsg(`Dəyişən sayı 1 ilə ${MAX_VARS} arasında tam ədəd olmalıdır.`, true); return;
+        }
+        showMsg('');
+        buildTable(n, v);
+    }
+
+    // Artıq daxil edilmiş dəyərlər saxlanılır
+    function buildTable(n, v) {
+        const old = {};
+        document.querySelectorAll('#tableBody input').forEach(el => old[el.id] = el.value);
+        nExp = n; vCount = v;
+
+        let head = '<tr><th>№</th><th>Y</th>';
+        for (let j = 1; j <= v; j++) head += `<th>x${j}</th>`;
+        $('tableHead').innerHTML = head + '</tr>';
+
+        let body = '';
+        for (let i = 1; i <= n; i++) {
+            body += `<tr><td><b>${i}</b></td>`;
+            for (let c = 0; c <= v; c++) {
+                body += `<td><input type="text" inputmode="decimal" autocomplete="off" id="${cellId(i, c)}" data-r="${i}" data-c="${c}"></td>`;
+            }
+            body += '</tr>';
+        }
+        $('tableBody').innerHTML = body;
+        document.querySelectorAll('#tableBody input').forEach(el => {
+            if (old[el.id] !== undefined) el.value = old[el.id];
+        });
+
+        $('dataTable').style.display = 'table';
+        $('pasteHint').style.display = 'block';
+        $('calcBtn').style.display = 'block';
+        $('clearBtn').style.display = 'block';
+        hideResult();
+        saveState();
+    }
+
+    const cellId = (row, col) => col === 0 ? `y_${row}` : `x${col}_${row}`;
+
+    function hideResult() {
+        lastFit = null;
+        $('resultBox').style.display = 'none';
+    }
+
+    // Excel-dən yapışdırma (sütun ardıcıllığı: Y, x1, x2, ...)
+    function pasteText(text, startRow, startCol) {
+        let rows = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(r => r.split('\t'));
+        if (rows.length === 1 && rows[0].length === 1) return false;
+        while (rows.length && rows[rows.length - 1].every(c => !c.trim())) rows.pop();
+        if (!rows.length) return true;
+
+        // Başlıq sətri (Y, x1, x2 ...) buraxılır
+        if (rows.length > 1 && rows[0].some(c => c.trim()) && rows[0].every(c => Number.isNaN(parseNum(c)))) rows.shift();
+
+        const needed = startRow + rows.length - 1;
+        if (needed > MAX_ROWS) { showMsg(`Ən çoxu ${MAX_ROWS} sətir dəstəklənir.`, true); return true; }
+        if (needed > nExp) { buildTable(needed, vCount); $('N').value = needed; }
+
+        let skipped = false;
+        rows.forEach((r, i) => r.forEach((val, j) => {
+            const el = $(cellId(startRow + i, startCol + j));
+            if (el) el.value = val.trim(); else skipped = true;
+        }));
+        hideResult();
+        saveState();
+        showMsg(skipped ? 'Diqqət: yapışdırılan sütunlar cədvəldən çoxdur, artıq sütunlar buraxıldı. Dəyişən sayını artırıb yenidən yapışdırın.'
+                        : `${rows.length} sətir yapışdırıldı.`, skipped);
+        return true;
+    }
+
+    // ---------- Model sətrinin təhlili ----------
+    const FUNCS = { sin: Math.sin, cos: Math.cos, log: Math.log, exp: Math.exp };
+
+    // Hədləri yalnız mötərizədən kənardakı + və - ilə ayırır.
+    // Həddin işarəsi atılır: onu əmsal özü müəyyən edir.
+    function splitTerms(s) {
+        const terms = [];
+        let depth = 0, cur = '';
+        for (let i = 0; i < s.length; i++) {
+            const c = s[i];
+            if (c === '(') depth++;
+            if (c === ')') depth--;
+            if (depth < 0) throw new Error('Modeldə artıq bağlanan mötərizə var.');
+            const isSign = (c === '+' || c === '-') && depth === 0 && !/[*\/^]$/.test(cur)
+                           && !/(^|[^a-z0-9.])(\d+\.?\d*|\.\d+)e$/i.test(cur);
+            if (isSign) {
+                if (cur) terms.push(cur);
+                else if (i > 0) throw new Error('Modeldə iki işarə ardıcıl yazılıb.');
+                cur = '';
+            } else cur += c;
+        }
+        if (depth !== 0) throw new Error('Modeldə mötərizə bağlanmayıb.');
+        if (!cur) throw new Error('Model boşdur və ya işarə ilə bitir.');
+        terms.push(cur);
+        return terms;
+    }
+
+    // Bir həddi funksiyaya çevirir (kod icra edilmədən)
+    function compileTerm(term) {
+        const tokens = [];
+        const re = /(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?)|x(\d+)|(sin|cos|log|exp)(?=\()|([-+*\/^()])/iy;
+        while (re.lastIndex < term.length) {
+            const at = re.lastIndex, m = re.exec(term);
+            if (!m) throw new Error(`"${term}" həddində anlaşılmayan yazı: "${term.slice(at)}"`);
+            if (m[1]) tokens.push({ t: 'num', v: parseFloat(m[1]) });
+            else if (m[2]) tokens.push({ t: 'var', v: parseInt(m[2]) });
+            else if (m[3]) tokens.push({ t: 'fn', v: m[3].toLowerCase() });
+            else tokens.push({ t: m[4] });
+        }
+        const vars = new Set();
+        let pos = 0;
+        const is = t => pos < tokens.length && tokens[pos].t === t;
+        const bad = () => new Error(`"${term}" həddi düzgün yazılmayıb. Vurma üçün * işarəsi vacibdir.`);
+        const close = () => { if (!is(')')) throw bad(); pos++; };
+
+        function sum() {
+            let l = product();
+            while (is('+') || is('-')) {
+                const plus = tokens[pos++].t === '+', a = l, b = product();
+                l = plus ? x => a(x) + b(x) : x => a(x) - b(x);
+            }
+            return l;
+        }
+        function product() {
+            let l = unary();
+            while (is('*') || is('/')) {
+                const mul = tokens[pos++].t === '*', a = l, b = unary();
+                l = mul ? x => a(x) * b(x) : x => a(x) / b(x);
+            }
+            return l;
+        }
+        function unary() {
+            if (is('-')) { pos++; const a = unary(); return x => -a(x); }
+            if (is('+')) { pos++; return unary(); }
+            const base = atom();
+            if (is('^')) { pos++; const e = unary(); return x => Math.pow(base(x), e(x)); }
+            return base;
+        }
+        function atom() {
+            const k = tokens[pos++];
+            if (!k) throw bad();
+            if (k.t === 'num') return () => k.v;
+            if (k.t === 'var') {
+                if (k.v < 1) throw new Error('Dəyişənlər x1-dən başlayır.');
+                vars.add(k.v);
+                return x => x[k.v - 1];
+            }
+            if (k.t === 'fn') { pos++; const a = sum(); close(); return x => FUNCS[k.v](a(x)); }
+            if (k.t === '(') { const a = sum(); close(); return a; }
+            throw bad();
+        }
+        const f = sum();
+        if (pos !== tokens.length) throw bad();
+        return { f, vars };
+    }
+
+    // Sabit hədd həmişə b0, qalanları yazılış sırası ilə b1, b2, ...
+    function parseModelString(model) {
+        const seen = new Set(), terms = [];
+        let hasConst = false;
+        for (const name of splitTerms(model.replace(/\s+/g, '').replace(/\*\*/g, '^').replace(/\u2212/g, '-').toLowerCase())) {
+            const { f, vars } = compileTerm(name);
+            if (vars.size === 0) { hasConst = true; continue; }
+            if (seen.has(name)) continue;
+            seen.add(name);
+            terms.push({ name, f, vars, label: `b${terms.length + 1}`, isConst: false });
+        }
+        if (hasConst) terms.unshift({ name: '1', f: () => 1, vars: new Set(), label: 'b0', isConst: true });
+        return terms;
+    }
+
+    // ---------- ƏKK (QR ayrılışı ilə) ----------
+    // Hədlər xətti asılıdırsa və ya sərbəstlik dərəcəsi qalmırsa null qaytarır
+    function solveOLS(X, y) {
+        const n = y.length, p = X[0].length;
+        if (n - p < 1) return null;
+        const dot = (a, b) => { let s = 0; for (let i = 0; i < n; i++) s += a[i] * b[i]; return s; };
+        const Q = [], scale = [], R = Array.from({ length: p }, () => new Array(p).fill(0));
+
+        for (let j = 0; j < p; j++) {
+            const v = X.map(r => r[j]);
+            const nrm = Math.sqrt(dot(v, v));
+            if (!(nrm > 0) || !Number.isFinite(nrm)) return null;
+            scale.push(nrm);
+            for (let i = 0; i < n; i++) v[i] /= nrm;
+            for (let pass = 0; pass < 2; pass++) {
+                for (let k = 0; k < j; k++) {
+                    const c = dot(Q[k], v);
+                    R[k][j] += c;
+                    for (let i = 0; i < n; i++) v[i] -= c * Q[k][i];
+                }
+            }
+            const rest = Math.sqrt(dot(v, v));
+            if (rest < 1e-9) return null;
+            R[j][j] = rest;
+            Q.push(v.map(a => a / rest));
+        }
+
+        const Rinv = Array.from({ length: p }, () => new Array(p).fill(0));
+        for (let c = 0; c < p; c++) {
+            for (let i = c; i >= 0; i--) {
+                let s = i === c ? 1 : 0;
+                for (let k = i + 1; k <= c; k++) s -= R[i][k] * Rinv[k][c];
+                Rinv[i][c] = s / R[i][i];
+            }
+        }
+        for (let i = 0; i < p; i++) for (let c = 0; c < p; c++) Rinv[i][c] /= scale[i];
+
+        const qty = Q.map(q => dot(q, y));
+        const b = Rinv.map(r => r.reduce((s, a, k) => s + a * qty[k], 0));
+        const e = y.slice();
+        const h = new Array(n).fill(0);
+        for (let k = 0; k < p; k++) for (let i = 0; i < n; i++) { e[i] -= qty[k] * Q[k][i]; h[i] += Q[k][i] ** 2; }
+
+        let sse = dot(e, e);
+        const yy = dot(y, y), exact = sse <= 1e-20 * yy;
+        if (exact) sse = 0;
+        return { b, Rinv, e, h, sse, yy, exact, n, p, df: n - p };
+    }
+
+    // ---------- Model seçimi (kiçik qiymət = daha yaxşı) ----------
+    function criterion(fit, kind) {
+        const { n, p } = fit;
+        const sse = Math.max(fit.sse, 1e-20 * fit.yy);
+        if (kind === 'adjr2') return sse / fit.df;
+        if (kind === 'loocv') {
+            let s = 0;
+            for (let i = 0; i < n; i++) {
+                const d = 1 - fit.h[i];
+                if (d < 1e-10) return Infinity;
+                s += (fit.e[i] / d) ** 2;
+            }
+            return Math.max(s, 1e-20 * fit.yy);
+        }
+        const k = p + 1;
+        if (n - k - 1 <= 0) return Infinity;
+        return n * Math.log(sse / n) + 2 * k + 2 * k * (k + 1) / (n - k - 1);
+    }
+
+    function selectModel(X, y, terms, kind) {
+        const fixed = terms[0].isConst ? [0] : [];
+        const cand = terms.map((_, i) => i).filter(i => !fixed.includes(i));
+        const fitOf = sel => solveOLS(X.map(r => sel.map(c => r[c])), y);
+
+        if (kind === 'all') {
+            const sel = terms.map((_, i) => i);
+            const fit = fitOf(sel);
+            return fit && { sel, fit };
+        }
+
+        let best = null;
+        const tryModel = sel => {
+            if (!sel.length || sel.length >= y.length) return Infinity;
+            const fit = fitOf(sel);
+            const s = fit ? criterion(fit, kind) : Infinity;
+            if (s < (best ? best.s : Infinity)) best = { sel, fit, s };
+            return s;
+        };
+
+        if (cand.length <= 12) {
+            // Bütün mümkün kombinasiyalar
+            for (let mask = 0; mask < (1 << cand.length); mask++) {
+                tryModel(fixed.concat(cand.filter((_, i) => mask >> i & 1)));
+            }
+        } else {
+            // Hədd çoxdursa: addım-addım əlavə etmə / çıxarma
+            let cur = [];
+            tryModel(fixed);
+            for (;;) {
+                const before = best ? best.s : Infinity;
+                for (const c of cand) {
+                    const next = cur.includes(c) ? cur.filter(i => i !== c) : cur.concat(c).sort((a, b) => a - b);
+                    tryModel(fixed.concat(next));
+                }
+                if (!best || !(best.s < before)) break;
+                cur = best.sel.filter(i => !fixed.includes(i));
+            }
+        }
+        return best;
+    }
+
+    // ---------- Paylanmalar ----------
+    function lgamma(x) {
+        const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+                   -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+        let y = x, s = 1.000000000190015;
+        const t = x + 5.5 - (x + 0.5) * Math.log(x + 5.5);
+        for (const a of c) s += a / ++y;
+        return -t + Math.log(2.5066282746310005 * s / x);
+    }
+
+    // Requlyarlaşdırılmış natamam beta funksiyası
+    function betaInc(a, b, x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        if (x > (a + 1) / (a + b + 2)) return 1 - betaInc(b, a, 1 - x);
+        const front = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+        const tiny = 1e-300, guard = v => Math.abs(v) < tiny ? tiny : v;
+        let c = 1, d = 1 / guard(1 - (a + b) * x / (a + 1)), h = d;
+        for (let m = 1; m <= 1000; m++) {
+            let aa = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m));
+            d = 1 / guard(1 + aa * d); c = guard(1 + aa / c); h *= d * c;
+            aa = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1));
+            d = 1 / guard(1 + aa * d); c = guard(1 + aa / c);
+            h *= d * c;
+            if (Math.abs(d * c - 1) < 1e-14) break;
+        }
+        return front * h / a;
+    }
+
+    const tPValue = (t, df) => betaInc(df / 2, 0.5, df / (df + t * t));
+    const fPValue = (F, d1, d2) => betaInc(d2 / 2, d1 / 2, d2 / (d2 + d1 * F));
+
+    function tCrit(df) { // ikitərəfli 95%
+        let lo = 0, hi = 1000;
+        for (let i = 0; i < 100; i++) {
+            const mid = (lo + hi) / 2;
+            if (tPValue(mid, df) > 0.05) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2;
+    }
+
+    function statistics(fit, y, hasConst) {
+        const mean = hasConst ? y.reduce((a, b) => a + b, 0) / y.length : 0;
+        const sst = y.reduce((s, v) => s + (v - mean) ** 2, 0);
+        const s2 = fit.sse / fit.df, c = hasConst ? 1 : 0, d1 = fit.p - c;
+        const se = fit.Rinv.map(r => Math.sqrt(s2 * r.reduce((s, a) => s + a * a, 0)));
+        const F = d1 > 0 ? ((sst - fit.sse) / d1) / s2 : NaN;
+        return {
+            s: Math.sqrt(s2), se, tc: tCrit(fit.df), d1, F,
+            pF: d1 > 0 ? fPValue(F, d1, fit.df) : NaN,
+            pT: fit.b.map((b, i) => tPValue(b / se[i], fit.df)),
+            r2: 1 - fit.sse / sst,
+            adj: 1 - s2 / (sst / (fit.n - c)),
+            mae: fit.e.reduce((s, v) => s + Math.abs(v), 0) / fit.n
+        };
+    }
+
+    // ---------- Əsas hesablama ----------
+    function runAlgorithm() {
+        hideResult();
+        showMsg('');
+        try { calculate(); } catch (err) { showMsg(err.message, true); }
+    }
+
+    function calculate() {
+        document.querySelectorAll('#tableBody input.bad').forEach(el => el.classList.remove('bad'));
+
+        const terms = parseModelString($('modelStr').value);
+        const used = new Set();
+        terms.forEach(t => t.vars.forEach(v => used.add(v)));
+        const maxVar = Math.max(0, ...used);
+        if (maxVar > vCount) throw new Error(`Modeldə x${maxVar} var, amma cədvəldə cəmi ${vCount} dəyişən var. Dəyişən sayını artırıb "Cədvəli Yarat" düyməsini basın.`);
+
+        // Oxuma və yoxlama: boş xana artıq 0 sayılmır
+        let badCount = 0;
+        const read = (i, c, required) => {
+            const el = $(cellId(i, c)), v = parseNum(el.value);
+            if (required && !Number.isFinite(v)) { el.classList.add('bad'); badCount++; }
+            return v;
+        };
+        const y = [], xs = [], rowNo = [];
+        for (let i = 1; i <= nExp; i++) {
+            // Tamamilə boş sətirlər nəzərə alınmır
+            let blank = true;
+            for (let c = 0; c <= vCount; c++) if ($(cellId(i, c)).value.trim()) { blank = false; break; }
+            if (blank) continue;
+            rowNo.push(i);
+            y.push(read(i, 0, true));
+            const row = [];
+            for (let j = 1; j <= vCount; j++) row.push(read(i, j, used.has(j)));
+            xs.push(row);
+        }
+        if (badCount) throw new Error(`${badCount} xana boşdur və ya ədəd deyil (qırmızı ilə göstərilib).`);
+        const n = y.length;
+        if (n < 3) throw new Error('Hesablama üçün ən azı 3 təcrübə daxil edin.');
+        if (y.every(v => v === y[0])) throw new Error('Bütün Y dəyərləri eynidir, reqressiya qurmağın mənası yoxdur.');
+
+        const X = xs.map((row, i) => terms.map(t => {
+            const v = t.f(row);
+            if (!Number.isFinite(v)) throw new Error(`"${t.name}" həddi №${rowNo[i]} təcrübədə hesablanmır (məsələn, mənfi ədədin loqarifmi və ya 0-a bölmə).`);
+            return v;
+        }));
+
+        const kind = $('criterion').value;
+        const best = selectModel(X, y, terms, kind);
+        if (!best) {
+            throw new Error(kind === 'all'
+                ? `Tam modeli qurmaq olmur: ya təcrübə azdır (${terms.length} əmsal üçün ən azı ${terms.length + 1} lazımdır), ya da hədlər bir-birindən xətti asılıdır.`
+                : 'Bu verilənlərlə heç bir model qiymətləndirilə bilmədi. Təcrübə sayını artırın və ya başqa meyar seçin.');
+        }
+
+        const notes = [];
+        if (n < nExp) notes.push(`${nExp - n} boş sətir nəzərə alınmadı.`);
+        if (kind !== 'all' && n <= terms.length) {
+            notes.push(`Təcrübə sayı (${n}) tam model üçün azdır: ${terms.length} əmsala ən azı ${terms.length + 1} təcrübə lazımdır. Yalnız daha kiçik modellər yoxlanıldı.`);
+        } else if (kind === 'aicc' && n < terms.length + 3) {
+            notes.push(`AICc ilə tam modeli yoxlamaq üçün ən azı ${terms.length + 3} təcrübə lazımdır. Yalnız daha kiçik modellər yoxlanıldı.`);
+        } else if (kind !== 'all' && !solveOLS(X, y)) {
+            notes.push('Bəzi hədlər bir-birindən xətti asılıdır, ona görə onların hamısı eyni modelə daxil edilə bilməz.');
+        }
+        if (best.fit.exact) notes.push('Model verilənlərə tam uyğun gəlir (xəta praktik olaraq 0-dır).');
+        if (kind !== 'all') notes.push('p-qiymətlər model seçimindən sonra hesablanıb, ona görə bir qədər nikbin ola bilər.');
+        const st = statistics(best.fit, y, terms[0].isConst);
+        showResult(terms, best, st, notes, xs, diagnostics(best.fit, y, st, rowNo));
+    }
+
+    function showResult(terms, best, st, notes, xs, diag) {
+        const chosen = best.sel.map(i => terms[i]), fit = best.fit;
+
+        $('coefs').innerHTML = '<table class="res-table"><tr><th>Əmsal</th><th>Hədd</th><th>Qiymət</th><th>Std. xəta</th><th>t</th><th>p</th><th>95% interval</th></tr>' +
+            chosen.map((t, i) => {
+                const b = fit.b[i], d = st.tc * st.se[i];
+                return `<tr><td><b>${t.label}</b></td><td>${t.isConst ? 'sabit' : t.name}</td><td>${fmt(b)}</td><td>${fmt(st.se[i])}</td>` +
+                       `<td>${fmt(st.se[i] > 0 ? b / st.se[i] : Infinity)}</td><td class="${st.pT[i] < 0.05 ? 'sig' : ''}">${fmtP(st.pT[i])}</td><td>[${fmt(b - d)}; ${fmt(b + d)}]</td></tr>`;
+            }).join('') + '</table>';
+
+        const dropped = terms.filter(t => !chosen.includes(t));
+        $('dropped').textContent = dropped.length ? 'Çıxarılan hədlər: ' + dropped.map(t => `${t.name} (${t.label})`).join(', ') : 'Bütün hədlər modeldə saxlanıldı.';
+
+        const statRows = [
+            ['R²' + (terms[0].isConst ? '' : ' (sabitsiz)'), fmt(st.r2)],
+            ['Düzəldilmiş R²', fmt(st.adj)],
+            ['Qalıq std. xətası', fmt(st.s)],
+            ['Orta mütləq xəta', fmt(st.mae)],
+            ['F-test', st.d1 > 0 ? `F(${st.d1}; ${fit.df}) = ${fmt(st.F)}` : '—'],
+            ['F-test üçün p', st.d1 > 0 ? fmtP(st.pF) : '—']
+        ];
+        $('stats').innerHTML = statRows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+
+        $('equation').innerText = 'y = ' + chosen.map((t, i) => {
+            const b = fit.b[i], part = fmt(Math.abs(b)) + (t.isConst ? '' : ` * ${t.name}`);
+            return i === 0 ? (b < 0 ? '-' : '') + part : (b < 0 ? ' - ' : ' + ') + part;
+        }).join('');
+        $('notes').textContent = notes.join(' ');
+
+        // Proqnoz sahələri
+        const vars = [...new Set(chosen.flatMap(t => [...t.vars]))].sort((a, b) => a - b);
+        $('predictBox').style.display = vars.length ? 'block' : 'none';
+        $('predictInputs').innerHTML = vars.map(v => `<div class="input-group"><label>x${v}:</label><input type="text" inputmode="decimal" autocomplete="off" id="p_x${v}"></div>`).join('');
+        setPrediction('');
+
+        lastFit = { chosen, fit, st, vars, xs, diag };
+        $('resultBox').style.display = 'block';
+        showDiagnostics(diag, fit);
+    }
+
+    function setPrediction(text) {
+        $('predictResult').textContent = text;
+        $('predictBox').classList.toggle('has-result', !!text);
+    }
+
+    function predict() {
+        if (!lastFit) return;
+        const { chosen, fit, st, vars, xs } = lastFit;
+        const x = [], outside = [];
+        for (const v of vars) {
+            const val = parseNum($(`p_x${v}`).value);
+            if (!Number.isFinite(val)) { setPrediction(`x${v} üçün ədəd daxil edin.`); return; }
+            x[v - 1] = val;
+            const col = xs.map(r => r[v - 1]);
+            if (val < Math.min(...col) || val > Math.max(...col)) outside.push(`x${v}`);
+        }
+        const row = chosen.map(t => t.f(x));
+        if (!row.every(Number.isFinite)) { setPrediction('Bu dəyərlərdə model hesablanmır.'); return; }
+        const yhat = row.reduce((s, v, i) => s + v * fit.b[i], 0);
+        let lev = 0;
+        for (let c = 0; c < fit.p; c++) lev += row.reduce((s, v, i) => s + v * fit.Rinv[i][c], 0) ** 2;
+        const d = st.tc * st.s * Math.sqrt(1 + lev);
+        setPrediction(`y = ${fmt(yhat)}   (95% proqnoz intervalı: [${fmt(yhat - d)}; ${fmt(yhat + d)}])` +
+            (outside.length ? `\nDiqqət: ${outside.join(', ')} təcrübə aralığından kənardadır, proqnoz etibarsız ola bilər.` : ''));
+    }
+
+    // ---------- Kənar təcrübələr ----------
+    function diagnostics(fit, y, st, rowNo) {
+        const { n, p, df, sse } = fit, limit = 4 / n;
+        const rows = y.map((v, i) => {
+            const e = fit.exact ? 0 : fit.e[i], h = fit.h[i], d = 1 - h, reasons = [];
+            let cook = 0, t = NaN;
+            if (d < 1e-10) {
+                cook = NaN;
+                reasons.push('model bu nöqtədən tam asılıdır');
+            } else if (!fit.exact) {
+                cook = e * e * h / (p * st.s * st.s * d * d);
+                if (df > 1) {
+                    // Nöqtə özü çıxarılmaqla hesablanan standart qalıq, Bonferroni düzəlişi ilə
+                    const rest = (sse - e * e / d) / (df - 1);
+                    t = rest > 1e-14 * sse ? e / Math.sqrt(rest * d) : Math.sign(e) * Infinity;
+                    if (n * tPValue(t, df - 1) < 0.05) reasons.push('Y modeldən kəskin fərqlənir');
+                }
+                if (cook > limit) reasons.push('əmsallara güclü təsir edir');
+            }
+            return { no: rowNo[i], y: v, yhat: v - e, e, t, cook, reasons };
+        });
+        return { rows, limit };
+    }
+
+    function diagTable(rows) {
+        return '<table class="res-table"><tr><th>№</th><th>Y</th><th>Proqnoz</th><th>Qalıq</th><th>Kuk məsafəsi</th><th>Qeyd</th></tr>' +
+            rows.map(r => `<tr><td><b>${r.no}</b></td><td>${fmt(r.y)}</td><td>${fmt(r.yhat)}</td><td>${fmt(r.e)}</td><td>${fmt(r.cook)}</td><td class="wrap">${r.reasons.join('; ') || '—'}</td></tr>`).join('') + '</table>';
+    }
+
+    function showDiagnostics(diag, fit) {
+        const bad = diag.rows.filter(r => r.reasons.length);
+        $('outliers').innerHTML = bad.length ? diagTable(bad) : '';
+        $('outlierNote').textContent = fit.exact ? 'Model tam uyğun gəldiyi üçün kənar təcrübə axtarılmır.'
+            : bad.length ? `Bu təcrübələri yoxlayın: ölçmə və ya yazı xətası ola bilər. Səbəbsiz silmək düzgün deyil. Kuk məsafəsi üçün hədd: 4/N = ${fmt(diag.limit)}.`
+            : `Şübhəli təcrübə tapılmadı (Kuk məsafəsi üçün hədd: 4/N = ${fmt(diag.limit)}).`;
+        $('allRows').innerHTML = diagTable(diag.rows);
+        $('legend').style.display = bad.length ? 'flex' : 'none';
+        drawScatter($('chartFit'), diag.rows, 'y', 'Həqiqi Y');
+        drawScatter($('chartRes'), diag.rows, 'e', 'Qalıq (Y − proqnoz)');
+    }
+
+    // ---------- Qrafiklər ----------
+    function axis(lo, hi) {
+        if (hi - lo <= 1e-12 * Math.max(Math.abs(lo), Math.abs(hi))) { const pad = Math.abs(lo) * 0.1 || 1; lo -= pad; hi += pad; }
+        const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        const step = [1, 2, 5, 10].find(m => m * mag >= raw * 0.999) * mag;
+        const a = Math.floor(lo / step + 1e-9), b = Math.ceil(hi / step - 1e-9), ticks = [];
+        for (let k = a; k <= b; k++) ticks.push(Number((k * step).toPrecision(12)));
+        return { lo: a * step, hi: b * step, ticks };
+    }
+
+    function drawScatter(host, rows, key, yTitle) {
+        host.textContent = '';
+        const make = (tag, attrs, parent, text) => {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const k in attrs) el.setAttribute(k, attrs[k]);
+            if (text !== undefined) el.textContent = text;
+            parent.appendChild(el);
+            return el;
+        };
+        const isFit = key === 'y';
+        const px = rows.map(r => r.yhat), py = rows.map(r => r[key]);
+        const all = isFit ? px.concat(py) : px;
+        const ax = axis(Math.min(...all), Math.max(...all));
+        const ay = isFit ? ax : axis(Math.min(0, ...py), Math.max(0, ...py));
+
+        const W = 400, H = 320, T = 14, B = 46, Rt = 16;
+        const Lf = 34 + 6.5 * Math.max(...ay.ticks.map(t => fmt(t).length));
+        const sx = v => Lf + (v - ax.lo) / (ax.hi - ax.lo) * (W - Lf - Rt);
+        const sy = v => H - B - (v - ay.lo) / (ay.hi - ay.lo) * (H - T - B);
+
+        const svg = make('svg', { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: 'img',
+            'aria-label': `${yTitle} və proqnoz qrafiki, ${rows.length} təcrübə. Nöqtələr arasında ox düymələri ilə keçin.` }, host);
+        const every = ax.ticks.some(t => fmt(t).length > 6) ? 2 : 1;
+        ay.ticks.forEach(t => {
+            make('line', { x1: Lf, x2: W - Rt, y1: sy(t), y2: sy(t), class: 'grid' }, svg);
+            make('text', { x: Lf - 7, y: sy(t) + 4, 'text-anchor': 'end' }, svg, fmt(t));
+        });
+        ax.ticks.forEach((t, i) => { if (i % every === 0) make('text', { x: sx(t), y: H - B + 17, 'text-anchor': 'middle' }, svg, fmt(t)); });
+        make('text', { x: (Lf + W - Rt) / 2, y: H - 8, 'text-anchor': 'middle' }, svg, 'Proqnoz');
+        make('text', { transform: `translate(13 ${(T + H - B) / 2}) rotate(-90)`, 'text-anchor': 'middle' }, svg, yTitle);
+        make('line', isFit ? { x1: sx(ax.lo), y1: sy(ax.lo), x2: sx(ax.hi), y2: sy(ax.hi), class: 'ref' }
+                           : { x1: Lf, y1: sy(0), x2: W - Rt, y2: sy(0), class: 'ref' }, svg);
+
+        // Şübhəli nöqtələr üstdə çəkilir
+        const order = rows.map((_, i) => i).sort((a, b) => rows[a].reasons.length - rows[b].reasons.length);
+        const pos = rows.map((r, i) => [sx(px[i]), sy(py[i])]);
+        order.forEach(i => {
+            const [x, y] = pos[i];
+            if (rows[i].reasons.length) {
+                make('path', { d: `M${x} ${y - 7}L${x + 7} ${y}L${x} ${y + 7}L${x - 7} ${y}Z`, class: 'pt bad' }, svg);
+                const left = x > W - 50;
+                make('text', { x: left ? x - 10 : x + 10, y: Math.max(y - 5, 12), 'text-anchor': left ? 'end' : 'start', class: 'lbl' }, svg, `№${rows[i].no}`);
+            } else make('circle', { cx: x, cy: y, r: 4.5, class: 'pt' }, svg);
+        });
+
+        const ring = make('circle', { r: 9, class: 'ring', visibility: 'hidden' }, svg);
+        const tip = document.createElement('div');
+        tip.className = 'tip';
+        host.appendChild(tip);
+        let active = -1;
+        const show = i => {
+            active = i;
+            const r = rows[i], [x, y] = pos[i], k = svg.getBoundingClientRect().width / W;
+            ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('visibility', 'visible');
+            tip.textContent = `№${r.no}\nY: ${fmt(r.y)}\nProqnoz: ${fmt(r.yhat)}\nQalıq: ${fmt(r.e)}` + (r.reasons.length ? `\n⚠ ${r.reasons.join('; ')}` : '');
+            tip.style.display = 'block';
+            tip.style.left = Math.max(0, Math.min(x * k + 14, W * k - tip.offsetWidth)) + 'px';
+            const above = y * k - tip.offsetHeight - 12;
+            tip.style.top = (above >= 0 ? above : y * k + 14) + 'px';
+        };
+        const hide = () => { active = -1; tip.style.display = 'none'; ring.setAttribute('visibility', 'hidden'); };
+        svg.addEventListener('pointermove', ev => {
+            const box = svg.getBoundingClientRect(), k = W / box.width;
+            const mx = (ev.clientX - box.left) * k, my = (ev.clientY - box.top) * k;
+            let best = -1, bd = 24 * 24;
+            pos.forEach(([x, y], i) => { const d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } });
+            if (best < 0) hide(); else show(best);
+        });
+        svg.addEventListener('pointerleave', hide);
+        svg.addEventListener('blur', hide);
+        svg.addEventListener('focus', () => { if (active < 0 && svg.matches(':focus-visible')) show(0); });
+        svg.addEventListener('keydown', ev => {
+            const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+            if (d) { ev.preventDefault(); show(active < 0 ? 0 : (active + d + rows.length) % rows.length); }
+            if (ev.key === 'Escape') hide();
+        });
+    }
+
+    // ---------- İxrac ----------
+    // Excel (Azərbaycan formatı): ayırıcı ";", onluq işarəsi ","
+    function buildCsv() {
+        const { chosen, fit, st, xs, diag } = lastFit;
+        const num = v => Number.isFinite(v) ? String(v).replace('.', ',') : '';
+        const cell = v => typeof v === 'number' ? num(v) : /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+        const rows = [
+            ['Model', $('modelStr').value.trim().replace(/^[=+\-@]+/, '')],
+            ['Seçim meyarı', $('criterion').selectedOptions[0].textContent],
+            ['Tənlik', $('equation').textContent],
+            [],
+            ['Əmsal', 'Hədd', 'Qiymət', 'Std. xəta', 't', 'p', '95% aşağı', '95% yuxarı'],
+            ...chosen.map((t, i) => {
+                const b = fit.b[i], se = st.se[i], d = st.tc * se;
+                return [t.label, t.isConst ? 'sabit' : t.name, b, se, b / se, st.pT[i], b - d, b + d];
+            }),
+            [],
+            ['N', fit.n], ['R²', st.r2], ['Düzəldilmiş R²', st.adj], ['Qalıq std. xətası', st.s], ['Orta mütləq xəta', st.mae],
+            ['F', st.F], ['F-test üçün p', st.pF],
+            [],
+            ['№', 'Y', ...xs[0].map((_, j) => `x${j + 1}`), 'Proqnoz', 'Qalıq', 'Kuk məsafəsi', 'Qeyd'],
+            ...diag.rows.map((r, i) => [r.no, r.y, ...xs[i], r.yhat, r.e, r.cook, r.reasons.join(', ')])
+        ];
+        return '\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n') + '\r\n';
+    }
+
+    function exportCsv() {
+        if (!lastFit) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([buildCsv()], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'reqressiya_neticesi.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // ---------- Yadda saxlama (yalnız bu brauzerdə) ----------
+    const STORE = 'reqressiya-modeli-v1';
+
+    function saveState() {
+        try {
+            const cells = {};
+            document.querySelectorAll('#tableBody input').forEach(el => { if (el.value) cells[el.id] = el.value; });
+            localStorage.setItem(STORE, JSON.stringify({ model: $('modelStr').value, criterion: $('criterion').value, n: nExp, v: vCount, cells }));
+            $('saveNote').textContent = 'Məlumatlar bu brauzerdə avtomatik yadda saxlanılır.';
+        } catch (err) {
+            $('saveNote').textContent = 'Diqqət: brauzer yadda saxlamağa icazə vermir, səhifə bağlananda məlumatlar itəcək.';
+        }
+    }
+
+    function restoreState() {
+        let s;
+        try { s = JSON.parse(localStorage.getItem(STORE)); } catch (err) { return; }
+        if (!s || typeof s !== 'object') return;
+        if (typeof s.model === 'string') $('modelStr').value = s.model;
+        if ([...$('criterion').options].some(o => o.value === s.criterion)) $('criterion').value = s.criterion;
+        const okInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+        if (!okInt(s.n, 3, MAX_ROWS) || !okInt(s.v, 1, MAX_VARS)) return;
+        const cells = s.cells || {};
+        $('N').value = s.n;
+        $('varCount').value = s.v;
+        buildTable(s.n, s.v);
+        document.querySelectorAll('#tableBody input').forEach(el => { if (typeof cells[el.id] === 'string') el.value = cells[el.id]; });
+        saveState();
+        if (Object.keys(cells).length) showMsg('Əvvəlki məlumatlar bərpa olundu.');
+    }
+
+    function clearData() {
+        if (!confirm('Cədvəldəki bütün məlumatlar silinsin?')) return;
+        document.querySelectorAll('#tableBody input').forEach(el => { el.value = ''; el.classList.remove('bad'); });
+        hideResult();
+        saveState();
+        showMsg('Cədvəl təmizləndi.');
+    }
+
+    // ---------- Hadisələr ----------
+    $('tableBody').addEventListener('paste', ev => {
+        const el = ev.target.closest('input');
+        if (el && pasteText(ev.clipboardData.getData('text/plain'), +el.dataset.r, +el.dataset.c)) ev.preventDefault();
+    });
+    $('tableBody').addEventListener('input', ev => { ev.target.classList.remove('bad'); hideResult(); saveState(); });
+    $('modelStr').addEventListener('input', () => { hideResult(); saveState(); });
+    $('criterion').addEventListener('change', () => { hideResult(); saveState(); });
+    $('predictInputs').addEventListener('input', () => setPrediction(''));
+    $('predictInputs').addEventListener('keydown', ev => { if (ev.key === 'Enter') predict(); });
+    window.addEventListener('beforeprint', () => { $('details').open = true; });
+    restoreState();
+</script>
+
+</body>
+</html>
